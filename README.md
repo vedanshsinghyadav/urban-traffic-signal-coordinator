@@ -1,7 +1,7 @@
 # Urban Traffic Signal Coordinator
 
 **Network Throughput Optimisation & Bottleneck Analysis using Maximum Flow**  
-*Design and Analysis of Algorithms (DAA) · Challenge 6* · **Author:** Vedansh Singh
+
 
 [![Build & Test C Engine](https://github.com/vedanshsinghyadav/urban-traffic-signal-coordinator/actions/workflows/ci.yml/badge.svg)](https://github.com/vedanshsinghyadav/urban-traffic-signal-coordinator/actions/workflows/ci.yml)
 ![C11](https://img.shields.io/badge/Core_Engine-C11-00599C?logo=c&logoColor=white)
