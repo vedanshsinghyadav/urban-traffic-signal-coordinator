@@ -4,6 +4,12 @@
 *Design and Analysis of Algorithms (DAA) · Challenge 6* · **Author:** Vedansh Singh
 
 [![Build & Test C Engine](https://github.com/vedanshsinghyadav/urban-traffic-signal-coordinator/actions/workflows/ci.yml/badge.svg)](https://github.com/vedanshsinghyadav/urban-traffic-signal-coordinator/actions/workflows/ci.yml)
+![C11](https://img.shields.io/badge/Core_Engine-C11-00599C?logo=c&logoColor=white)
+![HTML5](https://img.shields.io/badge/Web_UI-HTML5-E34F26?logo=html5&logoColor=white)
+![CSS3](https://img.shields.io/badge/Styling-CSS3-1572B6?logo=css3&logoColor=white)
+![JavaScript](https://img.shields.io/badge/Visualizer-JavaScript-F7DF1E?logo=javascript&logoColor=black)
+![Python 3](https://img.shields.io/badge/Verification-Python_3-3776AB?logo=python&logoColor=white)
+![Makefile](https://img.shields.io/badge/Build-GNU_Make-427819?logo=gnu&logoColor=white)
 
 ---
 
@@ -15,7 +21,19 @@ City traffic officers and junction planners need actionable answers from raw roa
 2. **Unmet Demand:** How much incoming demand spills back due to congestion?
 3. **Signal Action Plan:** Which exact road segments form the **minimum cut** bottleneck — and where should green signal time be extended?
 
-This project models any city road network as a directed flow graph $G = (V, E)$ with a super-source $S$ and super-sink $T$, computes exact maximum flow using **Edmonds–Karp** $O(V E^2)$ and **Dinic's Algorithm** $O(V^2 E)$, verifies optimality via **Max-Flow Min-Cut Duality** (and exhaustive $2^V$ brute-force checking on small graphs), benchmarks against **DFS Ford–Fulkerson** and a **Greedy non-cancelling baseline**, and ships with both a **C CLI/TUI engine** and an **Interactive Browser Visualizer**.
+This project models any city road network as a directed flow graph $G = (V, E)$ with a super-source $S$ and super-sink $T$, computes exact maximum flow using **Edmonds–Karp** $O(V E^2)$ and **Dinic's Algorithm** $O(V^2 E)$, verifies optimality via **Max-Flow Min-Cut Duality** (and exhaustive $2^V$ brute-force checking on small graphs), benchmarks against **DFS Ford–Fulkerson** and a **Greedy non-cancelling baseline**, and ships with both a **C11 CLI/TUI engine** and an **Interactive Browser Visualizer**.
+
+---
+
+## Tech Stack & Languages
+
+| Language / Tool | Role in Project | File(s) |
+| :--- | :--- | :--- |
+| **C (C11)** | High-speed Max-Flow engine (Edmonds–Karp, Dinic's, DFS, Greedy, Brute-Force, CSV/JSON parser, What-If simulator, CLI/TUI) | [src/traffic_coord.c](src/traffic_coord.c) |
+| **HTML5 / CSS3 / JavaScript** | Zero-dependency interactive network visualizer, step-by-step BFS trace player, live What-If sliders & benchmarks | [web/index.html](web/index.html), [web/style.css](web/style.css), [web/app.js](web/app.js) |
+| **Python 3** | Independent dataset & Max-Flow Min-Cut invariant verification suite | [tests/verify_samples.py](tests/verify_samples.py) |
+| **GNU Make (Makefile)** | Unified build, test, benchmark, web server, and cleanup automation | [Makefile](Makefile) |
+| **GitHub Actions (YAML)** | Automated GCC strict-warning build & test CI | [.github/workflows/ci.yml](.github/workflows/ci.yml) |
 
 ---
 
@@ -43,7 +61,7 @@ This project models any city road network as a directed flow graph $G = (V, E)$ 
 ## Repository Structure
 
 ```text
-traffic_coordinator/
+urban-traffic-signal-coordinator/
 ├── src/
 │   └── traffic_coord.c         # Complete C11 engine (CLI + interactive TUI + tests)
 ├── web/
@@ -58,8 +76,8 @@ traffic_coordinator/
 ├── docs/
 │   └── ALGORITHM_ANALYSIS.md   # Formal model, correctness proof & complexity bounds
 ├── tests/
-│   └── verify_samples.py       # Automated dataset & algorithm verification script
-├── .github/workflows/ci.yml    # GitHub Actions GCC build & test CI
+│   └── verify_samples.py       # Automated Python dataset & algorithm verification script
+├── .github/workflows/ci.yml    # GitHub Actions GCC + Python CI
 ├── Makefile
 ├── LICENSE
 └── README.md
@@ -69,31 +87,35 @@ traffic_coordinator/
 
 ## Quick Start
 
-### 1. C Engine (Interactive TUI & CLI)
+### 1. Using Make (All Languages & Tasks)
 
 ```bash
-# Compile
+make            # Compile C11 engine -> ./traffic
+make test-all   # Run both C11 tests and Python verification suite
+make bench      # Benchmark Edmonds-Karp, Dinic's, DFS, and Greedy
+make run        # Launch interactive C TUI
+make web        # Serve interactive HTML/CSS/JS visualizer on http://localhost:8000/web/
+make help       # Show all available Make targets
+```
+
+### 2. Direct C Engine (Interactive TUI & CLI)
+
+```bash
 gcc -O2 -Wall -Wextra -Werror -std=c11 src/traffic_coord.c -o traffic
-# or simply:
-make
 
-# Launch interactive menu
-./traffic
-
-# Or run non-interactively via CLI flags:
-./traffic --test
-./traffic --load data/sample_city.csv --report
+./traffic                                           # Interactive menu
+./traffic --test                                    # Run built-in test suite
+./traffic --load data/sample_city.csv --report      # Officer report
 ./traffic --load data/sample_city.json --benchmark 10
 ./traffic --small --solve --export-json report.json
 ```
 
-### 2. Interactive Web Visualizer
-
-Open `web/index.html` directly in any modern browser, or serve locally:
+### 3. Direct Web Visualizer & Python Tests
 
 ```bash
-python -m http.server 8000
-# Visit http://localhost:8000/web/
+python3 tests/verify_samples.py
+python3 -m http.server 8000
+# Open http://localhost:8000/web/
 ```
 
 ---
