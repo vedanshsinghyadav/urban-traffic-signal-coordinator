@@ -1,0 +1,23 @@
+name: Build & Test C Engine
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile with strict warnings
+        run: gcc -O2 -Wall -Wextra -Werror -std=c11 src/traffic_coord.c -o traffic
+      - name: Run unit, edge-case & stress test suite
+        run: ./traffic --test --no-color
+      - name: Smoke-test CLI datasets & JSON export
+        run: |
+          ./traffic --load data/sample_small.csv --report --no-color
+          ./traffic --load data/sample_city.csv --report --export-json report.json --no-color
+          ./traffic --load data/sample_city.json --benchmark 5 --no-color
+          test -s report.json
