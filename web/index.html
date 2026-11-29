@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Urban Traffic Signal Coordinator — Maximum Flow Visualizer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">EK</div>
+      <div>
+        <h1>Urban Traffic Signal Coordinator</h1>
+        <p>Maximum Flow &amp; Minimum Cut Bottleneck Optimizer &middot; Vedansh Singh</p>
+      </div>
+    </div>
+
+    <div class="controls">
+      <select id="presetSelect" aria-label="Preset dataset">
+        <option value="city">Dehradun Peak Corridor (10 junctions, 16 roads)</option>
+        <option value="small">Hand-Verified 5-Edge Example (Max Flow = 17)</option>
+        <option value="invalid">Invalid CSV Validation Demo</option>
+        <option value="grid5">Synthetic City Grid (5&times;6)</option>
+      </select>
+
+      <label class="file-btn" title="Load CSV or JSON network">
+        <span>Upload CSV / JSON</span>
+        <input type="file" id="fileInput" accept=".csv,.json,.txt" />
+      </label>
+
+      <button id="toggleSTBtn" title="Show or hide Super Source S and Super Sink T">Show S &amp; T</button>
+      <button id="resetSimBtn">Reset Edits</button>
+      <button id="runBenchBtn" class="primary">Run Benchmark</button>
+    </div>
+  </header>
+
+  <section class="kpi-strip">
+    <div class="kpi emerald">
+      <div class="kpi-label">Network Throughput</div>
+      <div class="kpi-val" id="kpiFlow">-</div>
+      <div class="kpi-sub" id="kpiFlowSub">vehicles / min</div>
+    </div>
+    <div class="kpi accent">
+      <div class="kpi-label">Entry Demand</div>
+      <div class="kpi-val" id="kpiDemand">-</div>
+      <div class="kpi-sub" id="kpiDemandSub">total inflow demand</div>
+    </div>
+    <div class="kpi crimson">
+      <div class="kpi-label">Unmet Demand</div>
+      <div class="kpi-val" id="kpiUnmet">-</div>
+      <div class="kpi-sub" id="kpiUnmetPct">-</div>
+    </div>
+    <div class="kpi amber">
+      <div class="kpi-label">Min Cut Capacity</div>
+      <div class="kpi-val" id="kpiCut">-</div>
+      <div class="kpi-sub" id="kpiCutMatch">max-flow = min-cut</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">What-If Delta</div>
+      <div class="kpi-val" id="kpiDelta">0</div>
+      <div class="kpi-sub" id="kpiDeltaSub">baseline unchanged</div>
+    </div>
+  </section>
+
+  <main class="workspace">
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Interactive Road Network &amp; Minimum Cut</h2>
+        <div class="legend">
+          <span><span class="dot" style="background:#38bdf8"></span>Entry / Source-side R</span>
+          <span><span class="dot" style="background:#a78bfa"></span>Exit / Sink-side V\R</span>
+          <span><span class="dot" style="background:#f59e0b"></span>Min-Cut Bottleneck</span>
+          <span><span class="dot" style="background:#10b981"></span>Active Aug. Path</span>
+          <span><span class="dot" style="background:#ef4444"></span>Closed</span>
+        </div>
+      </div>
+
+      <div class="canvas-wrap">
+        <svg id="networkSvg" viewBox="0 0 860 520" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+
+      <div class="trace-bar">
+        <div class="trace-controls">
+          <button id="stepResetBtn">Reset</button>
+          <button id="stepPrevBtn">&larr; Prev</button>
+          <button id="stepPlayBtn" class="primary">Play Trace</button>
+          <button id="stepNextBtn">Next &rarr;</button>
+        </div>
+        <div class="trace-info" id="traceInfo">Final steady-state flow shown (press Reset or Play Trace to step through BFS augmentations)</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="report">Officer Report</button>
+        <button class="tab-btn" data-tab="whatif">What-If Simulator</button>
+        <button class="tab-btn" data-tab="bench">Benchmarks</button>
+        <button class="tab-btn" data-tab="cleaning">Cleaning Log</button>
+      </div>
+
+      <div class="tab-body">
+        <div class="tab-pane active" id="tab-report">
+          <div class="section-title">Plain-Language Signal Recommendations</div>
+          <ul class="advice-list" id="adviceList"></ul>
+
+          <div class="section-title">Bottleneck Roads (Minimum Cut Edges)</div>
+          <table id="bottleneckTable">
+            <thead>
+              <tr><th>Road</th><th>Corridor</th><th>Flow / Cap</th><th>Status</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+
+          <div class="section-title">Entry Junction Demand Breakdown</div>
+          <table id="entryTable">
+            <thead>
+              <tr><th>Entry</th><th>Demand</th><th>Served</th><th>Unmet</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div class="tab-pane" id="tab-whatif">
+          <div class="whatif-card" id="selectedRoadCard">
+            <strong>Click any road in the graph or table below</strong>
+            <p style="font-size:12px;color:var(--muted);margin-top:4px;">
+              Simulate closing a road due to an incident or extending green signal time (increasing capacity) to see real-time impact on throughput and bottlenecks.
+            </p>
+          </div>
+
+          <div class="section-title">All Road Segments</div>
+          <table id="roadEditorTable">
+            <thead>
+              <tr><th>ID</th><th>Corridor</th><th>Flow/Cap</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div class="tab-pane" id="tab-bench">
+          <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap;">
+            <label style="font-size:12px;color:var(--muted);">Runs per algorithm:</label>
+            <input type="number" id="benchRunsInput" value="15" min="1" max="200" style="width:80px;" />
+            <button id="benchGoBtn" class="primary">Run Comparison</button>
+            <button id="bruteBtn">Brute-Force Min-Cut Check</button>
+          </div>
+          <div id="benchOutput">
+            <p style="font-size:13px;color:var(--muted);">Click <strong>Run Comparison</strong> (or <strong>Run Benchmark</strong> above) to compare Edmonds–Karp, Dinic's, DFS Ford–Fulkerson, and Greedy Shortest Path.</p>
+          </div>
+          <div id="bruteOutput" style="margin-top:12px;"></div>
+        </div>
+
+        <div class="tab-pane" id="tab-cleaning">
+          <div id="cleaningSummary" style="margin-bottom:10px;font-size:13px;"></div>
+          <div class="log-box" id="cleaningLogBox"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Model: Edmonds–Karp O(V&middot;E&sup2;) &amp; Dinic's O(V&sup2;&middot;E) on residual graph G<sub>f</sub> &middot; Max-Flow Min-Cut Duality verified</span>
+    <span>Click any road to simulate green-time extension or closure &middot; Drag junctions to arrange</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
