@@ -13,8 +13,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Compile with strict warnings
         run: gcc -O2 -Wall -Wextra -Werror -std=c11 src/traffic_coord.c -o traffic
-      - name: Run unit, edge-case & stress test suite
+      - name: Run C unit, edge-case & stress test suite
         run: ./traffic --test --no-color
+      - name: Run Python dataset & Max-Flow Min-Cut verification
+        run: python3 tests/verify_samples.py
       - name: Smoke-test CLI datasets & JSON export
         run: |
           ./traffic --load data/sample_small.csv --report --no-color
