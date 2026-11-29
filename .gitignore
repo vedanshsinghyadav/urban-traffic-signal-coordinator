@@ -1,0 +1,8 @@
+traffic
+traffic.exe
+*.o
+*.out
+report.json
+tmp_*
+.DS_Store
+Thumbs.db
