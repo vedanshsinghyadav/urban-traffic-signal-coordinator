@@ -1,0 +1,41 @@
+{
+  "name": "Dehradun Peak-Hour Corridor Network",
+  "time_window": "peak",
+  "units": "vehicles/min",
+  "nodes": [
+    "ISBT",
+    "Rispana",
+    "Premnagar",
+    "Dilaram",
+    "Survey",
+    "Ballupur",
+    "ClockTower",
+    "RaceCourse",
+    "Rajpur",
+    "MussoorieRd"
+  ],
+  "entries": [
+    { "node": "ISBT", "demand": 30 },
+    { "node": "Rispana", "demand": 25 },
+    { "node": "Premnagar", "demand": 20 }
+  ],
+  "exits": ["Rajpur", "MussoorieRd"],
+  "roads": [
+    { "id": "R1", "from": "ISBT", "to": "ClockTower", "capacity": 22, "window": "peak", "type": "arterial", "status": "open" },
+    { "id": "R2", "from": "ISBT", "to": "Dilaram", "capacity": 12, "window": "peak", "type": "collector", "status": "open" },
+    { "id": "R3", "from": "Rispana", "to": "Survey", "capacity": 15, "window": "peak", "type": "arterial", "status": "open" },
+    { "id": "R4", "from": "Rispana", "to": "Dilaram", "capacity": 10, "window": "peak", "type": "collector", "status": "open" },
+    { "id": "R5", "from": "Premnagar", "to": "Ballupur", "capacity": 14, "window": "peak", "type": "arterial", "status": "open" },
+    { "id": "R6", "from": "Premnagar", "to": "Survey", "capacity": 8, "window": "peak", "type": "collector", "status": "open" },
+    { "id": "R7", "from": "Dilaram", "to": "ClockTower", "capacity": 9, "window": "peak", "type": "collector", "status": "open" },
+    { "id": "R8", "from": "Survey", "to": "ClockTower", "capacity": 12, "window": "peak", "type": "arterial", "status": "open" },
+    { "id": "R9", "from": "Survey", "to": "RaceCourse", "capacity": 10, "window": "peak", "type": "collector", "status": "open" },
+    { "id": "R10", "from": "Ballupur", "to": "RaceCourse", "capacity": 9, "window": "peak", "type": "collector", "status": "open" },
+    { "id": "R11", "from": "Ballupur", "to": "Dilaram", "capacity": 6, "window": "peak", "type": "local", "status": "open" },
+    { "id": "R12", "from": "RaceCourse", "to": "ClockTower", "capacity": 7, "window": "peak", "type": "local", "status": "closed" },
+    { "id": "R13", "from": "ClockTower", "to": "Rajpur", "capacity": 20, "window": "peak", "type": "arterial", "status": "open" },
+    { "id": "R14", "from": "ClockTower", "to": "MussoorieRd", "capacity": 10, "window": "peak", "type": "arterial", "status": "incident" },
+    { "id": "R15", "from": "RaceCourse", "to": "Rajpur", "capacity": 10, "window": "peak", "type": "collector", "status": "open" },
+    { "id": "R16", "from": "RaceCourse", "to": "MussoorieRd", "capacity": 8, "window": "peak", "type": "collector", "status": "open" }
+  ]
+}
